@@ -9,8 +9,11 @@ A static portfolio site fed straight from darktable. No build step: the page rea
    `website|Birds` or `website|02 Big cats`. A leading number sets the gallery order
    and is hidden on the site. A photo can be in several galleries.
 2. Tag your best few `website|featured`: one of them is the big photo on the home page.
-3. Optional: give photos a **title** and **description** in the metadata editor (shown as
-   title and caption), and a `places|<somewhere>` tag (shown as the location).
+3. **Poems:** in the metadata editor, the **title** is the poem's title and the
+   **description** is the poem. Press **Ctrl+Enter** for a new line, then click **apply**.
+   A photo with a poem gets a facing page; one without is shown on its own.
+   Optional: a `places|<somewhere>` tag is typed under the print as its location.
+   Optional chapter intro: add a few lines under `intros` in `site.json`.
 4. **Select** the photos (tip: in the collections module, collect by tag `website`),
    open the **export** module, set *target storage* to **publish to website**, format
    **JPEG**, quality about 85, then **export**.
@@ -25,7 +28,7 @@ remove its `website|...` tag, then rebuild.
 
 ## Change the words
 
-Edit `site.json` (headline, tagline, about paragraphs, email, links), save, then click
+Edit `site.json` (headline, tagline, chapter intros, about paragraphs, email, links), save, then click
 **rebuild & push without exporting** in darktable, or commit and push with Git.
 
 ## One-time setup (Windows)

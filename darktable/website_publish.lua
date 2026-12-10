@@ -6,7 +6,8 @@
       A leading number like "02 " sets gallery order and is hidden on the site.
     * Tag photos  website|featured  to put them in the home page hero rotation.
     * Optional:   places|<somewhere>  shows as the location on the site.
-    * Title and description (metadata editor) become the photo title and caption.
+    * Title (metadata editor) becomes the poem's title; description holds the poem.
+      Line breaks are kept. Photos without a poem are shown on their own.
     * Select photos, pick "publish to website" in the export module, export.
       The script copies the JPEGs into <site folder>/photos/img/, rebuilds
       photos/manifest.json from every website-tagged image in your library,
@@ -211,7 +212,8 @@ local function rebuild(dir)
       local cam = trim((safe(img, "exif_maker") or "") .. " " .. (safe(img, "exif_model") or ""))
       local p = {
         src = "photos/img/" .. img.id .. ".jpg", w = w, h = h,
-        title = trim(safe(img, "title")), caption = trim(safe(img, "description")),
+        title = trim(safe(img, "title")),
+        poem = trim((tostring(safe(img, "description") or "")):gsub("\r\n?", "\n")),
         date = fmt_date(safe(img, "exif_datetime_taken")),
         camera = cam, lens = trim(safe(img, "exif_lens")),
         focal = (fl and fl > 0) and (math.floor(fl + 0.5) .. "mm") or nil,
@@ -252,7 +254,7 @@ local function rebuild(dir)
   local function by_date(a, b) return (a.date or "") > (b.date or "") end
   table.sort(order, function(a, b) return a:lower() < b:lower() end)
 
-  local keys = { "src", "w", "h", "title", "caption", "date", "camera", "lens", "focal", "aperture", "shutter", "iso", "place" }
+  local keys = { "src", "w", "h", "title", "poem", "date", "camera", "lens", "focal", "aperture", "shutter", "iso", "place" }
   local out = {}
   out[#out + 1] = '{"generated":' .. json_str(os.date("%Y-%m-%d %H:%M")) .. ',"featured":['
   table.sort(featured, by_date)

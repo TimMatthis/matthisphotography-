@@ -1,6 +1,6 @@
-/* Matthis Photography site.
+/* Matthis: photographs & poems.
    Reads site.json (your words) and photos/manifest.json (written by the
-   darktable "Publish to website" export) and renders everything client side.
+   darktable "publish to website" export) and renders the site.
    Routes: #/  #/g/<gallery-slug>  #/about */
 (function () {
   "use strict";
@@ -13,20 +13,30 @@
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
     });
   }
-  function pad(n) { return (n < 10 ? "0" : "") + n; }
-  function num(n) { return n < 100 ? ("00" + n).slice(-3) : String(n); }
+  function roman(n) {
+    var r = "", m = [[10, "X"], [9, "IX"], [5, "V"], [4, "IV"], [1, "I"]];
+    if (n >= 40) return String(n);
+    m.forEach(function (p) { while (n >= p[0]) { r += p[1]; n -= p[0]; } });
+    return r;
+  }
   function getJSON(url) {
     return fetch(url, { cache: "no-cache" }).then(function (r) {
       if (!r.ok) throw new Error(url + " " + r.status);
       return r.json();
     });
   }
+  function poemOf(p) { return p.poem || p.caption || ""; }
+  function niceDate(d) {
+    if (!d) return "";
+    var months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+    var x = d.split("-");
+    return months[+x[1] - 1] ? months[+x[1] - 1] + " " + x[0] : x[0];
+  }
+  function stamp(p) { return [p.place, niceDate(p.date)].filter(Boolean).join(", "); }
   function exifLine(p) {
-    return [p.focal, p.aperture, p.shutter, p.iso ? "ISO " + p.iso : ""].filter(Boolean).join(" · ");
+    return [p.camera, p.lens, p.focal, p.aperture, p.shutter, p.iso ? "ISO " + p.iso : ""].filter(Boolean).join(" · ");
   }
-  function alt(p, g) {
-    return p.title || p.caption || (g ? g.name + " photograph" : "Photograph");
-  }
+  function alt(p, g) { return p.title || (g ? "Photograph from " + g.name : "Photograph"); }
   function setNav(name) {
     document.querySelectorAll("[data-nav]").forEach(function (a) {
       if (a.getAttribute("data-nav") === name) a.setAttribute("aria-current", "page");
@@ -34,16 +44,30 @@
     });
   }
   function title(t) {
-    var base = state.site.title || "Matthis Photography";
+    var base = state.site.title || "Matthis: photographs and poems";
     document.title = t ? t + " / " + base : base;
+  }
+  function printHTML(p, g, eager) {
+    var size = p.w && p.h ? ' width="' + p.w + '" height="' + p.h + '"' : "";
+    return '<div class="print"><span class="c1"></span><span class="c2"></span><img ' + (eager ? "" : 'loading="lazy" ') +
+      'decoding="async" src="' + esc(p.src) + '" alt="' + esc(alt(p, g)) + '"' + size + ">" +
+      (stamp(p) ? '<span class="stamp">' + esc(stamp(p)) + "</span>" : "") + "</div>";
+  }
+  function poemHTML(p, withMeta) {
+    var body = poemOf(p);
+    if (!p.title && !body && !withMeta) return "";
+    return '<div class="poem">' + (p.title ? "<h3>" + esc(p.title) + "</h3>" : "") +
+      (body ? '<p class="lines">' + esc(body) + "</p>" : "") +
+      (withMeta && (stamp(p) || exifLine(p)) ? '<div class="meta">' + esc(stamp(p)) + (stamp(p) && exifLine(p) ? "<br>" : "") + esc(exifLine(p)) + "</div>" : "") +
+      "</div>";
   }
 
   /* ---------- views ---------- */
 
   function emptyState() {
-    return '<section class="empty"><h2>No photos published yet<span class="hero-dot"></span></h2>' +
-      "<p>In darktable, tag photos <code>website|gallery name</code>, select them, " +
-      "and export with the <b>publish to website</b> target.</p></section>";
+    return '<section class="empty"><h2>The album is still empty</h2>' +
+      "<p>In darktable, tag photos <code>website|gallery name</code>, write a poem in the description, " +
+      "then export with <b>publish to website</b>.</p></section>";
   }
 
   function viewHome() {
@@ -53,67 +77,53 @@
 
     var feat = state.data.featured && state.data.featured.length ? state.data.featured : [gs[0].cover || gs[0].photos[0]];
     var hIdx = Math.floor(Math.random() * feat.length), hero = feat[hIdx];
-    var total = gs.reduce(function (a, g) { return a + g.photos.length; }, 0);
-    var tl = (s.headline || "Wild things,| closely| watched").split("|");
+    var hl = (s.headline || "The beauty of |images and words").split("|");
 
-    var html = '<section class="hero">' +
-      '<figure class="hero-figure"><div class="frame"><img src="' + esc(hero.src) + '" alt="' + esc(alt(hero)) +
-      '" data-hero="1"></div><figcaption class="tag">' + esc([hero.title, hero.place].filter(Boolean).join(" / ") || "Featured") + "</figcaption></figure>" +
-      '<div class="hero-copy"><p class="hero-kicker">' + esc(s.kicker || "Wildlife / Landscape / Field notes") + "</p>" +
-      '<h1 class="hero-title">' + esc(tl[0]) + (tl[1] ? '<span class="serif">' + esc(tl[1]) + "</span>" : "") +
-      (tl[2] ? esc(tl[2]) : "") + '<span class="hero-dot"></span></h1>' +
-      '<p class="hero-lede">' + esc(s.tagline || "") + "</p></div></section>" +
-      '<div class="stripe" aria-hidden="true"></div>' +
-      '<div class="index-head"><h2>Index of galleries</h2><span>' + gs.length + " sets / " + total + " frames</span></div>" +
-      '<ol class="galleries">';
+    var html = '<section class="hero"><button class="open" data-hero aria-label="Open ' + esc(alt(hero)) + '">' +
+      printHTML(hero, null, true) + "</button>" +
+      '<div class="hero-copy"><p class="kick">' + esc(s.kicker || "photographs & poems") + "</p>" +
+      "<h1>" + esc(hl[0]) + (hl[1] ? "<em>" + esc(hl[1]) + "</em>" : "") + "</h1>" +
+      (poemOf(hero) || hero.title ? poemHTML(hero, false) : '<p class="poem">' + esc(s.tagline || "") + "</p>") +
+      '</div></section><p class="orn" aria-hidden="true">&#10086; &#10086; &#10086;</p>' +
+      '<section class="contents"><h2>Contents</h2><ol class="toc">';
 
     gs.forEach(function (g, i) {
       var cover = g.cover || g.photos[0];
-      html += '<li class="g-row"><a class="g-link" href="#/g/' + encodeURIComponent(g.slug) + '">' +
-        '<span class="g-num">No. ' + pad(i + 1) + "</span>" +
-        '<span class="g-name">' + esc(g.name) + "</span>" +
-        '<span class="g-count">' + g.photos.length + " frames</span>" +
-        '<img class="g-peek" loading="lazy" src="' + esc(cover.src) + '" alt=""></a></li>';
+      html += '<li><a href="#/g/' + encodeURIComponent(g.slug) + '">' +
+        '<span class="num">' + roman(i + 1) + ".</span>" +
+        '<span class="name">' + esc(g.name) + '</span><span class="dots"></span>' +
+        '<span class="count">' + g.photos.length + (g.photos.length === 1 ? " plate" : " plates") + "</span>" +
+        '<span class="peek"><img loading="lazy" src="' + esc(cover.src) + '" alt=""></span></a></li>';
     });
-    main.innerHTML = html + "</ol>";
-
-    var hi = main.querySelector("[data-hero]");
-    hi.addEventListener("click", function () { openLB(feat, hIdx); });
-  }
-
-  function spanFor(p, i) {
-    var r = p.w && p.h ? p.w / p.h : 1.5;
-    if (r >= 2.1) return "s-pano";
-    if (r > 1.2) return ["s-wide-a", "s-land-a", "s-wide-b", "s-land-b"][i % 4];
-    if (r < 0.85) return i % 2 ? "s-tall-b" : "s-tall-a";
-    return "s-sq";
+    main.innerHTML = html + "</ol></section>";
+    main.querySelector("[data-hero]").addEventListener("click", function () { openLB(feat, hIdx); });
   }
 
   function viewGallery(slug) {
     setNav("");
-    var g = state.data.galleries.filter(function (x) { return x.slug === slug; })[0];
+    var gi = -1;
+    state.data.galleries.forEach(function (x, i) { if (x.slug === slug) gi = i; });
+    var g = state.data.galleries[gi];
     if (!g) { location.hash = "#/"; return; }
     title(g.name);
 
-    var dates = g.photos.map(function (p) { return p.date; }).filter(Boolean).sort();
-    var span = dates.length ? dates[0].slice(0, 4) + (dates[dates.length - 1].slice(0, 4) !== dates[0].slice(0, 4) ? " to " + dates[dates.length - 1].slice(0, 4) : "") : "";
-    var places = g.photos.map(function (p) { return p.place; }).filter(Boolean);
-    places = places.filter(function (x, i) { return places.indexOf(x) === i; }).slice(0, 3);
+    var intro = (state.site.intros || {})[g.slug] || g.intro || "";
+    var years = g.photos.map(function (p) { return (p.date || "").slice(0, 4); }).filter(Boolean).sort();
+    var span = years.length ? (years[0] === years[years.length - 1] ? years[0] : years[0] + " to " + years[years.length - 1]) : "";
 
-    var html = '<header class="g-header"><a class="back" href="#/">&larr; Index</a>' +
-      '<h1 class="g-title">' + esc(g.name) + '<span class="hero-dot"></span></h1>' +
-      '<div class="g-meta"><div><b>Frames</b>' + g.photos.length + "</div>" +
-      (span ? "<div><b>Years</b>" + esc(span) + "</div>" : "") +
-      (places.length ? "<div><b>Where</b>" + esc(places.join(", ")) + "</div>" : "") +
-      "</div></header><section class=\"grid\">";
+    var html = '<header class="chapter"><a class="back" href="#/">&larr; contents</a>' +
+      '<p class="no">Chapter ' + roman(gi + 1) + "</p><h1>" + esc(g.name) + "</h1>" +
+      (intro ? '<p class="intro">' + esc(intro) + "</p>" : "") +
+      '<p class="orn" aria-hidden="true">&#10086;</p>' +
+      '<p class="facts">' + g.photos.length + (g.photos.length === 1 ? " plate" : " plates") + (span ? ", " + esc(span) : "") + "</p>" +
+      '</header><section class="spreads">';
 
     g.photos.forEach(function (p, i) {
-      var w = p.w || "", h = p.h || "";
-      html += '<figure class="shot ' + spanFor(p, i) + '"><button data-i="' + i + '" aria-label="Open ' + esc(alt(p, g)) + '">' +
-        '<div class="frame"><img loading="lazy" decoding="async" src="' + esc(p.src) + '" alt="' + esc(alt(p, g)) + '"' +
-        (w && h ? ' width="' + w + '" height="' + h + '"' : "") + "></div></button>" +
-        '<figcaption class="label"><span class="no">' + num(i + 1) + '</span><span class="t">' + esc(p.title || "") +
-        '</span><span class="x">' + esc(exifLine(p)) + "</span></figcaption></figure>";
+      var r = p.w && p.h ? p.w / p.h : 1.5;
+      var hasPoem = !!poemOf(p);
+      var cls = "spread" + (r < 0.9 ? " tall" : "") + (hasPoem ? "" : " solo");
+      html += '<article class="' + cls + '"><button class="open pic" data-i="' + i + '" aria-label="Open ' + esc(alt(p, g)) + '">' +
+        printHTML(p, g, i < 2) + "</button>" + poemHTML(p, hasPoem) + "</article>";
     });
     main.innerHTML = html + "</section>";
     main.querySelectorAll("[data-i]").forEach(function (b) {
@@ -127,10 +137,10 @@
     var s = state.site;
     var paras = (s.about || []).map(function (p) { return "<p>" + esc(p) + "</p>"; }).join("");
     var links = "";
-    if (s.email) links += '<a href="mailto:' + esc(s.email) + '">Email</a>';
+    if (s.email) links += '<a href="mailto:' + esc(s.email) + '">' + esc(s.email) + "</a>";
     (s.links || []).forEach(function (l) { links += '<a href="' + esc(l.url) + '" rel="me noopener" target="_blank">' + esc(l.label) + "</a>"; });
-    main.innerHTML = '<section class="about"><h1>About<span class="serif"> the</span> work</h1>' +
-      '<div class="about-body">' + paras + (links ? '<div class="contact">' + links + "</div>" : "") + "</div></section>";
+    main.innerHTML = '<section class="about"><h1>About</h1>' + paras +
+      (links ? '<div class="contact">' + links + "</div>" : "") + "</section>";
     window.scrollTo(0, 0);
   }
 
@@ -138,16 +148,14 @@
 
   var lb = document.getElementById("lightbox");
   var lbImg = lb.querySelector(".lb-img");
-  var lbCap = lb.querySelector(".lb-cap");
+  var lbText = lb.querySelector(".lb-text");
   var lastFocus = null;
 
   function showLB() {
     var p = state.view[state.idx];
     lbImg.src = p.src; lbImg.alt = alt(p);
-    var meta = [p.place, p.date, p.camera, p.lens, exifLine(p)].filter(Boolean).join(" / ");
-    lbCap.innerHTML = (p.title ? '<span class="t">' + esc(p.title) + "</span>" : "") +
-      (p.caption ? '<span class="c">' + esc(p.caption) + "</span>" : "") +
-      '<span class="no">' + num(state.idx + 1) + " / " + num(state.view.length) + "</span>" + (meta ? "  " + esc(meta) : "");
+    lbText.innerHTML = poemHTML(p, true);
+    lbText.scrollTop = 0;
     var nx = state.view[(state.idx + 1) % state.view.length];
     if (nx) { var pre = new Image(); pre.src = nx.src; }
   }
@@ -165,7 +173,7 @@
   lb.addEventListener("click", function (e) {
     var a = e.target.closest("[data-lb]");
     if (a) { var k = a.getAttribute("data-lb"); if (k === "close") closeLB(); else step(k === "next" ? 1 : -1); }
-    else if (e.target === lb || e.target.classList.contains("lb-figure")) closeLB();
+    else if (e.target === lb || e.target.classList.contains("lb-stage")) closeLB();
   });
   document.addEventListener("keydown", function (e) {
     if (lb.hidden) return;
@@ -178,7 +186,7 @@
   lb.addEventListener("touchend", function (e) {
     if (tx == null) return;
     var dx = e.changedTouches[0].clientX - tx; tx = null;
-    if (Math.abs(dx) > 50) step(dx < 0 ? 1 : -1);
+    if (Math.abs(dx) > 60) step(dx < 0 ? 1 : -1);
   });
 
   /* ---------- router ---------- */
@@ -200,8 +208,8 @@
     state.site = r[0] || {};
     state.data = r[1] || { galleries: [] };
     state.data.galleries = (state.data.galleries || []).filter(function (g) { return g.photos && g.photos.length; });
-    if (state.site.title) document.getElementById("foot-name").textContent = state.site.title;
-    if (state.data.generated) document.getElementById("foot-meta").textContent = "Updated " + state.data.generated.slice(0, 10);
+    if (state.site.name) document.getElementById("foot-name").textContent = state.site.name;
+    if (state.data.generated) document.getElementById("foot-meta").textContent = ". Album last updated " + niceDate(state.data.generated.slice(0, 10)) + ".";
     window.addEventListener("hashchange", route);
     route();
   });
