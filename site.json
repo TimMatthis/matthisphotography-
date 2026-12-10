@@ -1,0 +1,14 @@
+{
+  "title": "Matthis Photography",
+  "kicker": "Wildlife / Landscape / Field notes",
+  "headline": "Wild things,| closely| watched",
+  "tagline": "Photographs of animals and the places they live, by Tim Matthis.",
+  "about": [
+    "Edit this text in site.json. A paragraph or two about you, where you shoot and what draws you to it.",
+    "Each line in this list becomes its own paragraph."
+  ],
+  "email": "",
+  "links": [
+    { "label": "Instagram", "url": "https://instagram.com/" }
+  ]
+}

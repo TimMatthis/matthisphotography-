@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Matthis Photography</title>
+<meta name="description" content="Wildlife and nature photography by Tim Matthis.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@500;700;800&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23141414'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%23e2541b'/%3E%3C/svg%3E">
+</head>
+<body>
+<a class="skip" href="#main">Skip to photos</a>
+<header class="masthead">
+  <a class="wordmark" href="#/" aria-label="Home">
+    <span class="wm-big">MATTHIS</span>
+    <span class="wm-small">photography<em>/ field notes</em></span>
+  </a>
+  <nav class="nav" aria-label="Main">
+    <a href="#/" data-nav="home">Index</a>
+    <a href="#/about" data-nav="about">About</a>
+  </nav>
+</header>
+
+<main id="main" tabindex="-1"></main>
+
+<footer class="foot">
+  <span class="foot-mark">&copy; <span id="year"></span> <span id="foot-name">Matthis Photography</span></span>
+  <span class="foot-meta" id="foot-meta"></span>
+</footer>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Photo viewer" hidden>
+  <button class="lb-btn lb-close" data-lb="close" aria-label="Close">Close <kbd>esc</kbd></button>
+  <button class="lb-btn lb-prev" data-lb="prev" aria-label="Previous photo">&larr;</button>
+  <figure class="lb-figure">
+    <img class="lb-img" alt="">
+    <figcaption class="lb-cap"></figcaption>
+  </figure>
+  <button class="lb-btn lb-next" data-lb="next" aria-label="Next photo">&rarr;</button>
+</div>
+
+<script src="assets/app.js"></script>
+</body>
+</html>
