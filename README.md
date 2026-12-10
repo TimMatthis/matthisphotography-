@@ -34,7 +34,7 @@ Edit `site.json` (headline, tagline, chapter intros, about paragraphs, email, li
 ## One-time setup (Windows)
 
 1. Install Git: `winget install --id Git.Git -e` (or from git-scm.com).
-2. Clone this repo, e.g. `git clone https://github.com/TimMatthis/matthisphotography.git "%USERPROFILE%\Documents\matthisphotography"`.
+2. Clone this repo, e.g. `git clone https://github.com/TimMatthis/matthisphotography-.git "%USERPROFILE%\Documents\matthisphotography"`.
 3. Right-click `setup.ps1` > **Run with PowerShell**. It installs the darktable script to
    `%LOCALAPPDATA%\darktable\lua`, registers it in `luarc` and checks GitHub access.
 4. Restart darktable. In the export module pick **publish to website** and set the
