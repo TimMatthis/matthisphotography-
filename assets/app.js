@@ -109,7 +109,7 @@
     if (!box || !state.gallery) return;
     var tiles = box.querySelectorAll(".tile");
     var cs = getComputedStyle(box);
-    var W = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    var W = Math.floor(box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)) - 1;
     var gap = 8, target = W < 600 ? 220 : W < 1000 ? 280 : 340;
     var ps = state.gallery.photos, row = [], sum = 0;
     function place(items, h) {

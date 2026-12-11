@@ -18,7 +18,7 @@
   --max: 1440px;
 }
 * { box-sizing: border-box; min-width: 0; }
-html { color-scheme: dark; }
+html { color-scheme: dark; overflow-y: scroll; }
 body {
   margin: 0; background: var(--wall); color: var(--text);
   font: 16px/1.6 var(--sans); min-height: 100vh; display: flex; flex-direction: column; overflow-x: clip;
