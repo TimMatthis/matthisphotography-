@@ -353,6 +353,12 @@ local function initialize(storage, format, images, high_quality, extra_data)
     if format.max_width == 0 or format.max_width > MAX_EDGE then format.max_width = MAX_EDGE end
     if format.max_height == 0 or format.max_height > MAX_EDGE then format.max_height = MAX_EDGE end
   end)
+  local mw, mh = 0, 0
+  pcall(function() mw, mh = format.max_width, format.max_height end)
+  if mw == 0 or mh == 0 or mw > MAX_EDGE * 1.5 or mh > MAX_EDGE * 1.5 then
+    dt.print("website: set size to 2400 x 2400 in the export module first (full-size files are too big for the web)")
+    return {}
+  end
   local list, skipped = {}, 0
   for _, img in ipairs(images) do
     if is_website_image(img) then list[#list + 1] = img else skipped = skipped + 1 end
