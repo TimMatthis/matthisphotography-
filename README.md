@@ -27,7 +27,7 @@ remove its `website|...` tag, then rebuild.
 
 ## Change the words
 
-Edit `site.json` (headline, tagline, gallery intros, about paragraphs, email, links), save, then click
+Edit `site.json` (headline, tagline, gallery intros, LinkedIn link), save, then click
 **rebuild & push without exporting** in darktable, or commit and push with Git.
 
 ## One-time setup (Windows)

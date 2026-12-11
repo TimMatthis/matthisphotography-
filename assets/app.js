@@ -1,7 +1,7 @@
 /* MatthisPhotography site.
    Reads site.json (your words) and photos/manifest.json (written by the
    darktable "publish to website" export) and renders the gallery.
-   Routes: #/  #/g/<gallery-slug>  #/about */
+   Routes: #/  #/g/<gallery-slug> */
 (function () {
   "use strict";
 
@@ -125,17 +125,6 @@
   }
   var rt; window.addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(layout, 120); });
 
-  function viewAbout() {
-    setNav("about"); title("About"); state.gallery = null;
-    var s = state.site;
-    var paras = (s.about || []).map(function (p) { return "<p>" + esc(p) + "</p>"; }).join("");
-    var links = "";
-    if (s.email) links += '<a href="mailto:' + esc(s.email) + '">' + esc(s.email) + "</a>";
-    (s.links || []).forEach(function (l) { links += '<a href="' + esc(l.url) + '" rel="me noopener" target="_blank">' + esc(l.label) + "</a>"; });
-    main.innerHTML = '<section class="about"><h1>About</h1>' + paras + (links ? '<div class="contact">' + links + "</div>" : "") + "</section>";
-    window.scrollTo(0, 0);
-  }
-
   /* ---------- lightbox ---------- */
 
   var lb = document.getElementById("lightbox");
@@ -190,7 +179,6 @@
     if (!lb.hidden) closeLB();
     var h = location.hash.replace(/^#\/?/, "");
     if (h.indexOf("g/") === 0) viewGallery(decodeURIComponent(h.slice(2)));
-    else if (h === "about") viewAbout();
     else viewHome();
     main.focus({ preventScroll: true });
   }
@@ -204,6 +192,8 @@
     state.data = r[1] || { galleries: [] };
     state.data.galleries = (state.data.galleries || []).filter(function (g) { return g.photos && g.photos.length; });
     if (state.site.title) document.getElementById("foot-name").textContent = state.site.title;
+    var li = document.getElementById("nav-linkedin");
+    if (state.site.linkedin && /^https:\/\//.test(state.site.linkedin)) { li.href = state.site.linkedin; li.hidden = false; }
     if (state.data.generated) document.getElementById("foot-meta").textContent = "Updated " + niceDate(state.data.generated.slice(0, 10));
     window.addEventListener("hashchange", route);
     route();

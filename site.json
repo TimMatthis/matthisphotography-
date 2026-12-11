@@ -5,12 +5,5 @@
   "intros": {
     "example-gallery-slug": "An optional sentence or two that introduces a gallery."
   },
-  "about": [
-    "Edit this text in site.json. A paragraph or two about you and your photography.",
-    "Each line in this list becomes its own paragraph."
-  ],
-  "email": "",
-  "links": [
-    { "label": "Instagram", "url": "https://instagram.com/" }
-  ]
+  "linkedin": ""
 }
