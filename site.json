@@ -1,14 +1,12 @@
 {
-  "title": "Matthis: photographs and poems",
-  "name": "Tim Matthis",
-  "kicker": "photographs & poems",
-  "headline": "The beauty of |images and words",
-  "tagline": "Photographs and poems by Tim Matthis.",
+  "title": "MatthisPhotography",
+  "headline": "Wildlife photography",
+  "tagline": "Animals and wild places, photographed by Tim Matthis.",
   "intros": {
-    "example-gallery-slug": "An optional few lines that open a chapter.\nLine breaks are kept."
+    "example-gallery-slug": "An optional sentence or two that introduces a gallery."
   },
   "about": [
-    "Edit this text in site.json. A paragraph or two about you, the photographs and the poems.",
+    "Edit this text in site.json. A paragraph or two about you and your photography.",
     "Each line in this list becomes its own paragraph."
   ],
   "email": "",

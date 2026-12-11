@@ -3,22 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Matthis: photographs and poems</title>
-<meta name="description" content="Photographs and poems by Tim Matthis. The beauty of images and words.">
+<title>MatthisPhotography</title>
+<meta name="description" content="Wildlife photography by Tim Matthis.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Courier+Prime:ital@0;1&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%232e2620'/%3E%3Ctext x='16' y='23' font-family='Georgia' font-style='italic' font-size='20' fill='%23f2ebdd' text-anchor='middle'%3EM%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23131412'/%3E%3Ctext x='16' y='23' font-family='Georgia' font-size='19' fill='%23c9b48a' text-anchor='middle'%3EM%3C/text%3E%3C/svg%3E">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="masthead">
-  <p class="mh-over">photographs &amp; poems</p>
-  <a class="wordmark" href="#/" aria-label="Home">Matthis</a>
+<header class="top">
+  <a class="brand" href="#/" aria-label="MatthisPhotography home">Matthis<span>Photography</span></a>
   <nav class="nav" aria-label="Main">
-    <a href="#/" data-nav="home">Contents</a>
-    <span aria-hidden="true">&middot;</span>
+    <a href="#/" data-nav="home">Galleries</a>
     <a href="#/about" data-nav="about">About</a>
   </nav>
 </header>
@@ -26,18 +24,18 @@
 <main id="main" tabindex="-1"></main>
 
 <footer class="foot">
-  <p class="foot-orn" aria-hidden="true">&#10086;</p>
-  <p>&copy; <span id="year"></span> <span id="foot-name">Matthis</span><span id="foot-meta"></span></p>
+  <span>&copy; <span id="year"></span> <span id="foot-name">MatthisPhotography</span>. All images copyright, all rights reserved.</span>
+  <span id="foot-meta"></span>
 </footer>
 
 <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Photo viewer" hidden>
-  <button class="lb-btn lb-close" data-lb="close" aria-label="Close">close</button>
-  <button class="lb-btn lb-prev" data-lb="prev" aria-label="Previous photo">&lsaquo;</button>
-  <div class="lb-stage">
+  <button class="lb-btn lb-close" data-lb="close" aria-label="Close">&times;</button>
+  <button class="lb-btn lb-prev" data-lb="prev" aria-label="Previous photo">&#8249;</button>
+  <figure class="lb-fig">
     <img class="lb-img" alt="">
-    <div class="lb-text"></div>
-  </div>
-  <button class="lb-btn lb-next" data-lb="next" aria-label="Next photo">&rsaquo;</button>
+    <figcaption class="lb-cap"></figcaption>
+  </figure>
+  <button class="lb-btn lb-next" data-lb="next" aria-label="Next photo">&#8250;</button>
 </div>
 
 <script src="assets/app.js"></script>
