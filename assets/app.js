@@ -99,7 +99,7 @@
     main.querySelectorAll("[data-i]").forEach(function (b) {
       b.addEventListener("click", function () { openLB(g.photos, +b.getAttribute("data-i")); });
     });
-    layout();
+    lastW = 0; layout(); ro.observe(document.getElementById("just"));
     window.scrollTo(0, 0);
   }
 
@@ -123,7 +123,12 @@
     }
     if (row.length) place(row, Math.min(target, (W - gap * (row.length - 1)) / sum));
   }
-  var rt; window.addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(layout, 120); });
+  var rt, lastW = 0;
+  var ro = new ResizeObserver(function () {
+    var box = document.getElementById("just");
+    if (!box || box.clientWidth === lastW) return;
+    lastW = box.clientWidth; clearTimeout(rt); rt = setTimeout(layout, 60);
+  });
 
   /* ---------- lightbox ---------- */
 
